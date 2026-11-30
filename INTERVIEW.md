@@ -12,6 +12,7 @@ Working with me — ask about:
 7. Language of answers and how short they should be.
 8. How I want to receive decisions: options with a recommendation, or just act.
 9. What the agent may do without asking, and what always needs my confirmation (spend, prod, deleting, publishing).
+   Ask separately which repositories require PRs and which allow direct commits and pushes; do not infer this from repository ownership.
 10. What annoyed me most in past sessions.
 11. How I want to see results: links, opened files, screenshots, a status line at the end.
 

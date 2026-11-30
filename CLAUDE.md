@@ -6,8 +6,7 @@ rules live in that project's CLAUDE.md.
 
 - **No AI attribution in commits or PRs.** No `Co-Authored-By: Claude`, no `Generated with Claude Code`, no session URL, no 🤖. Also set `"includeCoAuthoredBy": false` and empty `attribution.commit` / `attribution.pr` in `~/.claude/settings.json`.
 - **Single-line conventional commits.** Doesn't fit one line → split the commit or move the prose to the PR body.
-- **In personal repositories work without PRs: commit and push directly.** A PR only when the user asks for one.
-- **`git branch --merged` does NOT detect squash-merges — never triage local branches with it.** A branch is disposable (`git branch -D`) only when its PR is **MERGED** (`gh pr view <N> --json state,mergedAt`) **and** its remote head is gone (`git ls-remote --exit-code origin refs/heads/<b>` fails). CLOSED-but-unmerged + deleted head = the local branch is the last copy; keep it.
+- **Triage merged branches by PR state and remote head.** Check `gh pr view <N> --json state,mergedAt` and `git ls-remote --exit-code origin refs/heads/<b>`. A branch is disposable (`git branch -D`) only when the PR is **MERGED** and the remote query succeeds with no matching head (exit 2); a network or auth failure is not evidence of deletion. CLOSED-but-unmerged + deleted head = the local branch is the last copy; keep it. `git branch --merged` misses squash-merges.
 - **Once a PR is MERGED your branch SHA is dead — switch to the merge commit.** `gh pr view <N> --json mergeCommit --jq .mergeCommit.oid`; `merge-base --is-ancestor <my-sha>`, `git log <my-sha>..`, `branch --contains <my-sha>` all report false after a squash. To verify content instead of topology: `git show origin/main:<path> | grep <marker>`.
 
 ## CI, infra, secrets
