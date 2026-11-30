@@ -1,0 +1,22 @@
+#!/bin/sh
+# The shared rules are cut from a private file; this gate keeps private bits from leaking.
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks not installed, commit refused" >&2
+  exit 1
+fi
+gitleaks git --staged --redact --no-banner .
+
+# .private-words is git-ignored: one word per line (names, hosts, company, home paths).
+if [ -f .private-words ]; then
+  hits=$(git diff --cached -U0 --no-color | grep '^+' | grep -i -F -f .private-words || true)
+  if [ -n "$hits" ]; then
+    echo "pre-commit: private words in staged changes:" >&2
+    echo "$hits" >&2
+    exit 1
+  fi
+else
+  echo "pre-commit: .private-words missing, commit refused" >&2
+  exit 1
+fi
