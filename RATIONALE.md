@@ -1,76 +1,84 @@
-# Почему правила такие
+# Why the rules are the way they are
 
-Этот файл не загружается автоматически: агент читает его, когда правило выглядит неправильным или его хотят изменить. Так основной файл остаётся коротким и не съедает контекст.
+This file is not loaded automatically: the agent reads it when a rule looks wrong or someone wants to change it. That keeps the main file short and cheap in context.
 
-## Однострочные коммиты
+## Why everything the agent reads is in English
 
-`git log` должен читаться глазами, а не прокручиваться. Подробности живут в описании PR и в документации проекта.
+Every always-loaded file is resent with every request. Cyrillic costs more tokens than English for the same meaning (measured on this file: see README), so the rules, this rationale and the interview prompt are in English. The agent still answers in the user's language — that is a rule inside the file, not the file's language.
 
-## AI-атрибуция
+## Leak gate before every commit
 
-Коммиты и PR читаются как написанные автором лично. Одного правила мало: та же настройка стоит в `settings.json`, а git-хук срезает подпись, если она всё-таки проскочила.
+Agents leak more readily than people. They paste a token from the chat into a config "to make it work", commit `.env` together with everything else, copy a real hostname or a colleague's name into an example, or read "publish my rules" as "publish my whole config". The agent does not notice — it did what it understood. A pre-commit check catches this regardless of who made the commit: gitleaks finds secrets by pattern, and the private word list catches names, hosts and paths no pattern knows. A secret that reached a public repository is compromised even after deletion: it stays in forks, caches and history.
 
-## squash-merge и мёртвые SHA
+## Single-line commits
 
-При squash-merge коммиты ветки не попадают в `main` дословно, ветка навсегда остаётся в `--no-merged`, а проверки предков после мержа отвечают «нет» для изменения, которое доехало идеально. Агент читает это как «мой коммит выкинули» и поднимает ложную тревогу.
+`git log` should be readable at a glance, not scrolled. Details live in the PR description and project docs.
+
+## AI attribution
+
+Commits and PRs read as written by the author. A rule alone is not enough: the same setting is in `settings.json`, and a git hook strips the signature if it slips through.
+
+## Squash-merge and dead SHAs
+
+With squash-merge the branch's commits never land in `main` verbatim, the branch stays in `--no-merged` forever, and ancestry checks after the merge say "no" for a change that shipped perfectly. The agent reads it as "my commit was dropped" and raises a false alarm.
 
 ## `gh run list --commit`
 
-Фильтр `--commit` возвращает пусто для реально существующих запусков. Отказ тихий, поэтому запрет безусловный. Надёжный вариант:
+The `--commit` filter returns nothing for runs that exist. The failure is silent, hence the unconditional ban. The reliable form:
 
 ```bash
 gh run list --branch main --limit 30 --json status,conclusion,workflowName,headSha \
   --jq '[.[] | select(.headSha==$sha)] | .[]'
 ```
 
-## Проверка фонового ожидания руками
+## Verify a background wait by hand first
 
-Сломанный фоновый цикл ожидания жжёт время незаметно — замечаешь через час. Поэтому ни один цикл не уходит в фон, пока его условие не отработало руками хотя бы раз, и у каждого есть потолок итераций.
+A broken background wait loop burns time invisibly — you notice an hour later. So no loop goes to the background until its condition has worked once by hand, and every loop has an iteration cap.
 
 ## zsh `status`
 
-Скрипт с `status=$(...)` падает с `read-only variable: status`, и в фоне это выглядит как «CI упал», хотя CI прошёл.
+A script with `status=$(...)` dies with `read-only variable: status`, and in the background that looks like "CI failed" while CI passed.
 
-## `--body -` в `gh secret set`
+## `--body -` in `gh secret set`
 
-GitHub маскирует каждое вхождение значения секрета в логах. Секрет со значением `-` превращает любой дефис в `***`: аргументы команд ломаются, выходные данные шагов приезжают пустыми, а ошибки указывают куда угодно, кроме причины. Один такой случай заблокировал все деплои примерно на 12 часов.
+GitHub masks every occurrence of a secret's value in logs. A secret whose value is `-` turns every hyphen into `***`: command arguments break, step outputs arrive empty, and the errors point anywhere but the cause. One such case blocked all deploys for about 12 hours.
 
-## Секреты репозитория и окружения
+## Repo-level vs environment secrets
 
-Удаление «дубликата» секрета уровня репозитория ломает проверки на всех открытых PR, и это не выглядит связанным с удалением ключа.
+Deleting a "duplicate" repo-level secret breaks checks on every open PR, and it does not look related to the deletion.
 
-## Проверка инфраструктурных конфигов до PR
+## Validate infra configs before the PR
 
-Ошибка конфига, пойманная на деплое после мержа, стоит целого лишнего цикла ревью. `nginx -t` ловит её за секунду.
+A config error caught on deploy after merge costs a whole extra review cycle. `nginx -t` catches it in a second.
 
-## Одноразовый скрипт вместо ручной чистки
+## One-off script instead of manual cleanup
 
-Ручная починка не масштабируется, не проверяется и тихо пропускает строки: в момент, когда пишешь «затем вручную…», — пиши скрипт. Постоянный «чистильщик», вшитый в приложение под старый баг, становится легаси в день выката фикса. Перепись пострадавших до выката фикса устаревает сразу и задерживает сам фикс.
+Manual repair does not scale, is not reviewable and silently skips rows: the moment you write "then manually…", write a script. A permanent "cleaner" built into the app for an old bug becomes legacy the day the fix ships. A census of the damage taken before the fix ships is stale at once and delays the fix itself.
 
-## Проверка каждой правки по отдельности
+## Verify each edit separately
 
-«Сделали пять правок, заработало после пятой» не значит, что нужны все пять. Непроверенные остатки — костыли, которые усложняют систему и сбивают будущую отладку.
+"Five edits, it worked after the fifth" does not mean all five are needed. Unverified leftovers are crutches that complicate the system and mislead future debugging.
 
-## Без широкого поиска по диску
+## No broad disk search
 
-Ни разу не дал полезного результата: медленно и шумно.
+It has never produced a useful result: slow and noisy.
 
-## `lint:fix` первым
+## `lint:fix` first
 
-Фиксер за один проход и чинит, и сообщает остаток. Прогон линтера до него тратит время на ошибки, которые фиксер снял бы молча.
+The fixer fixes and reports the rest in one pass. Running the linter before it spends a run on errors the fixer would remove silently.
 
-## Без временных порогов
+## No time-based gates
 
-«Семь дней без жалоб» при одном пользователе ничего не доказывает: если не работает сразу, через неделю не заработает. Порог — покрытый путь кода и один реальный прогон или метрика.
+"Seven days without complaints" with one user proves nothing: what does not work now will not work in a week. A gate is a covered code path plus one real run, or a metric.
 
-## Пунктуация у путей
+## Punctuation next to paths
 
-Терминал приклеивает точку к пути, и скопированный путь не существует. Ловушка — итоговая строка «Готово — path.».
+The terminal glues a period to the path, and the copied path does not exist. The trap is a final line like "Done — path.".
 
-## Статус в конце ответа
+## Status line at the end of a reply
 
-Видно без чтения всего ответа, закончил агент, ждёт фоновый процесс или ждёт тебя. При нескольких параллельных сессиях это главное, что нужно знать о каждой.
+Without reading the whole reply you see whether the agent finished, is waiting on a background process, or is waiting for you. With several parallel sessions this is the main thing to know about each.
 
-## Скрипт → процесс → правило
+## Script → process → rule
 
-Каждое правило в постоянно загружаемом файле стоит контекста в каждой сессии и всё равно иногда нарушается. Скрипт не забывает; шаг процесса читается только в нужный момент. В файл попадает только то, что не влезло ни туда, ни туда.
+Every rule in an always-loaded file costs context in every session and is still sometimes broken. A script does not forget; a process step is read only at the moment it is needed. Only what fits neither goes into the file.

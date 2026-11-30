@@ -1,9 +1,9 @@
-Interview me to write the personal part of my global Claude Code instructions: an "Environment" section and a "Working with me" section. Ask one question at a time, in my language, and wait for my answer. Skip a question when I say it does not apply.
+Interview me to write the personal part of my global Claude Code instructions: an "Environment" section and a "Working with me" section. Conduct the whole interview in the language I write to you in. Ask one question at a time and wait for my answer. Skip a question when I say it does not apply.
 
 Environment — ask about:
 1. OS and machine (CPU architecture, RAM), package manager I prefer.
 2. Where my projects live and how they are laid out (one folder, monorepos, worktrees).
-3. Languages and runtimes I use; which one scripts should be written in.
+3. Languages and runtimes I use; which language the agent's own helper scripts should be written in (this is a personal preference, not a universal rule).
 4. Tools that must be used instead of defaults (formatter, test runner, a queue for heavy jobs).
 5. What is slow or fragile on my machine and must be avoided.
 6. Where secrets live and how they are loaded; what must never be printed.

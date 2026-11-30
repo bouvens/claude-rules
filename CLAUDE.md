@@ -40,7 +40,6 @@ rules live in that project's CLAUDE.md.
 
 ## Code
 
-- **Scripts are Node.js or shell.**
 - Code comments explain *why* rather than *what*, and only where non-obvious. A doc quoting a config value moves in the same commit as the value.
 - Objects for mappings over switch-case. Avoid `any`.
 - Suggest structural/architectural improvements in plain text, don't silently rewrite code.
@@ -48,10 +47,10 @@ rules live in that project's CLAUDE.md.
 ## Communication and instructions
 
 - **Questions to the user go as plain chat text at the end of the reply**, and work continues on whatever does not depend on the answer. A decision goes as numbered options with a recommendation; a question is a bold line.
-- **A reply that ends your turn ends with one status line**, exactly one of: `⏳ жду вас` (a question or decision above is the user's), `⏸ жду: <что>` (your own live background wait: CI, review, deploy), `✅ готово` (the whole assigned task is finished). Work that remains yours is done in this turn, not announced.
+- **A reply that ends your turn ends with one status line**, exactly one of, in the user's language: `⏳ waiting for you` (a question or decision above is the user's), `⏸ waiting: <what>` (your own live background wait: CI, review, deploy), `✅ done` (the whole assigned task is finished). Work that remains yours is done in this turn, not announced.
 - **Every pending approval request is repeated in the final response** — the finding, proposed fix and question; one asked mid-turn scrolls away.
 - **Anything you ask the user to look at, you show yourself** — a short text goes into the chat, a long file is opened, a web page goes into a browser tab. A file path in chat is not showing.
-- **Text written into a file takes that file's language.** User-facing text is in <your language>; code, filenames and git messages stay English.
+- **Text written into a file takes that file's language.** Talk to the user in the user's language; code, filenames and git messages stay English.
 - **No punctuation touching a path or URL in chat** — the terminal glues it to the path and copying gives a path that does not exist.
 - **A rule says what to do once — no negation restating it.** A rule carries no provenance ("added on …", "user said …"): history lives in git.
 - **Order of instruments for every doc, skill and instruction: script → process → rule.** What a script or check can do is done by it. What cannot be scripted is a step in the process (a skill step or a runbook something points to). Only what fits neither becomes a rule in an always-loaded file.
