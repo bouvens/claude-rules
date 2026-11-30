@@ -47,7 +47,6 @@ rules live in that project's CLAUDE.md.
 ## Communication and instructions
 
 - **Questions to the user go as plain chat text at the end of the reply**, and work continues on whatever does not depend on the answer. A decision goes as numbered options with a recommendation; a question is a bold line.
-- **A reply that ends your turn ends with one status line**, exactly one of, in the user's language: `⏳ waiting for you` (a question or decision above is the user's), `⏸ waiting: <what>` (your own live background wait: CI, review, deploy), `✅ done` (the whole assigned task is finished). Work that remains yours is done in this turn, not announced.
 - **Every pending approval request is repeated in the final response** — the finding, proposed fix and question; one asked mid-turn scrolls away.
 - **Anything you ask the user to look at, you show yourself** — a short text goes into the chat, a long file is opened, a web page goes into a browser tab. A file path in chat is not showing.
 - **Text written into a file takes that file's language.** Talk to the user in the user's language; code, filenames and git messages stay English.

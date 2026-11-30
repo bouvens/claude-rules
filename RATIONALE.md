@@ -10,13 +10,9 @@ Every always-loaded file is resent with every request. Cyrillic costs more token
 
 Agents leak more readily than people. They paste a token from the chat into a config "to make it work", commit `.env` together with everything else, copy a real hostname or a colleague's name into an example, or read "publish my rules" as "publish my whole config". The agent does not notice — it did what it understood. A pre-commit check catches this regardless of who made the commit: gitleaks finds secrets by pattern, and the private word list catches names, hosts and paths no pattern knows. A secret that reached a public repository is compromised even after deletion: it stays in forks, caches and history.
 
-## Single-line commits
+## Single-line commits, no AI attribution
 
-`git log` should be readable at a glance, not scrolled. Details live in the PR description and project docs.
-
-## AI attribution
-
-Commits and PRs read as written by the author. A rule alone is not enough: the same setting is in `settings.json`, and a git hook strips the signature if it slips through.
+Agents generate text too easily, and later they read it back: every `git log`, `git show` and `gh pr view` lands in some agent's context. A multi-paragraph commit body or a signature block on every commit is noise the next session wades through to find the one line that matters. Keep the history dense: one line per commit, the reasoning in the PR body or project docs, read only when needed. For the signature the rule alone is not enough: the same setting is in `settings.json`, and a git hook strips it if it slips through.
 
 ## Squash-merge and dead SHAs
 
@@ -74,10 +70,6 @@ The fixer fixes and reports the rest in one pass. Running the linter before it s
 ## Punctuation next to paths
 
 The terminal glues a period to the path, and the copied path does not exist. The trap is a final line like "Done — path.".
-
-## Status line at the end of a reply
-
-Without reading the whole reply you see whether the agent finished, is waiting on a background process, or is waiting for you. With several parallel sessions this is the main thing to know about each.
 
 ## Script → process → rule
 
